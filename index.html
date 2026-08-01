@@ -5,6 +5,12 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
 <title>Manash Fabrics — Invoices</title>
 <meta name="theme-color" content="#f7f1e8">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="assets/icon-192.png">
+<link rel="apple-touch-icon" href="assets/icon-192.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Manash Fabrics">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,500;0,600;0,700;1,500&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
@@ -123,6 +129,21 @@
 
   main{max-width:760px;margin:0 auto;padding:24px 16px 40px;}
 
+  .install-banner{
+    display:none;align-items:center;gap:12px;
+    max-width:760px;margin:14px auto 0;padding:12px 14px;
+    background:var(--paper);border:1px solid var(--line);border-radius:var(--radius);
+  }
+  .install-banner.visible{display:flex;}
+  .install-banner-icon{width:38px;height:38px;flex:none;border-radius:8px;}
+  .install-banner-text{flex:1;display:flex;flex-direction:column;font-size:.78rem;color:var(--ink-soft);line-height:1.35;}
+  .install-banner-text strong{color:var(--espresso-dark);font-size:.86rem;}
+  .install-banner-actions{display:flex;gap:6px;flex:none;}
+  @media (max-width:480px){
+    .install-banner{flex-wrap:wrap;}
+    .install-banner-actions{width:100%;justify-content:flex-end;}
+  }
+
   .section-title{
     font-size:.7rem;text-transform:uppercase;letter-spacing:.16em;
     color:var(--tan);margin:0 0 10px 2px;font-weight:600;
@@ -234,7 +255,9 @@
   .fabric-bar-row{display:flex;justify-content:space-between;font-size:.8rem;padding:6px 0;border-bottom:1px dashed var(--line);}
 
   /* ---------- Invoice preview (printable) ---------- */
-  #previewWrap{display:none;}
+  /* Kept permanently laid out but off-screen (not display:none) so html2canvas
+     can always measure/render it, instead of only its inner node being toggled. */
+  #previewWrap{position:fixed;left:-10000px;top:0;pointer-events:none;}
   #invoicePreview{
     background:#fffefb;color:#2f2418;padding:34px;font-family:'Inter',sans-serif;
     width:100%;max-width:680px;margin:0 auto;
@@ -259,9 +282,11 @@
   .prev-foot{margin-top:26px;text-align:center;font-size:.7rem;color:#a89a86;letter-spacing:.04em;}
 
   @media print{
-    body *{visibility:hidden;}
-    #previewWrap, #previewWrap *{visibility:visible;}
-    #previewWrap{display:block !important;position:absolute;left:0;top:0;width:100%;}
+    @page{ margin:12mm; }
+    html,body{height:auto !important;}
+    #lockScreen,#app,.sheet-overlay,#installBanner{display:none !important;}
+    #previewWrap{position:static !important;left:auto !important;}
+    #invoicePreview{max-width:100%;padding:0;}
   }
 
   @media (max-width:480px){
@@ -312,6 +337,18 @@
         <button class="icon-btn" title="Settings" onclick="openSheet('settingsSheet')">⚙</button>
       </div>
     </header>
+
+    <div id="installBanner" class="install-banner">
+      <img src="assets/icon-192.png" alt="" class="install-banner-icon">
+      <div class="install-banner-text">
+        <strong>Install Manash Fabrics</strong>
+        <span id="installBannerCopy">Add it to your home screen for quick, full-screen access — works offline too.</span>
+      </div>
+      <div class="install-banner-actions">
+        <button class="btn ghost small" onclick="dismissInstallBanner()">Not now</button>
+        <button class="btn small" id="installBannerAction" onclick="triggerInstall()">Install</button>
+      </div>
+    </div>
 
     <main>
       <div class="section-title">Client</div>
@@ -405,16 +442,16 @@
       <div class="card">
         <div class="field">
           <label>Bank name</label>
-          <input type="text" id="payBank" placeholder="e.g. GTBank" value="">
+          <input type="text" id="payBank" placeholder="e.g. TAJ Bank" value="TAJ BANK">
         </div>
         <div class="grid2">
           <div class="field">
             <label>Account name</label>
-            <input type="text" id="payAcctName" placeholder="Manash Fabrics" value="Manash Fabrics">
+            <input type="text" id="payAcctName" placeholder="MANASH FABRICS" value="MANASH FABRICS">
           </div>
           <div class="field">
             <label>Account number</label>
-            <input type="text" id="payAcctNum" placeholder="0000000000">
+            <input type="text" id="payAcctNum" placeholder="0000000000" value="0004766644">
           </div>
         </div>
         <div class="field">
@@ -559,6 +596,7 @@
     document.getElementById('discount').addEventListener('input', renderTotals);
     renderItems();
     renderTotals();
+    setTimeout(showInstallBanner, 800);
   }
 
   function stepYards(delta){
@@ -723,9 +761,9 @@
     document.getElementById('invoiceNumber').value = inv.number;
     document.getElementById('invoiceNotes').value = inv.notes || '';
     document.getElementById('discount').value = inv.discount || 0;
-    document.getElementById('payBank').value = inv.payment?.bank || '';
-    document.getElementById('payAcctName').value = inv.payment?.acctName || 'Manash Fabrics';
-    document.getElementById('payAcctNum').value = inv.payment?.acctNum || '';
+    document.getElementById('payBank').value = inv.payment?.bank || 'TAJ BANK';
+    document.getElementById('payAcctName').value = inv.payment?.acctName || 'MANASH FABRICS';
+    document.getElementById('payAcctNum').value = inv.payment?.acctNum || '0004766644';
     renderItems();
     renderTotals();
   }
@@ -918,6 +956,57 @@
     }
   });
 
+  /* ===================== Install as app (PWA) ===================== */
+  const INSTALL_DISMISSED_KEY = 'manash_install_dismissed';
+  let deferredInstallPrompt = null;
+
+  if ('serviceWorker' in navigator) {
+    window.addEventListener('load', () => {
+      navigator.serviceWorker.register('sw.js').catch(() => {});
+    });
+  }
+
+  function isStandalone(){
+    return window.matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
+  }
+  function isIos(){
+    return /iphone|ipad|ipod/i.test(navigator.userAgent);
+  }
+
+  function showInstallBanner(){
+    if (isStandalone() || localStorage.getItem(INSTALL_DISMISSED_KEY)) return;
+    if (!deferredInstallPrompt && !isIos()) return; // nothing we can offer
+    if (isIos() && !deferredInstallPrompt) {
+      document.getElementById('installBannerCopy').textContent =
+        'Tap the Share icon in your browser, then "Add to Home Screen".';
+      document.getElementById('installBannerAction').style.display = 'none';
+    }
+    document.getElementById('installBanner').classList.add('visible');
+  }
+
+  window.addEventListener('beforeinstallprompt', (e) => {
+    e.preventDefault();
+    deferredInstallPrompt = e;
+    if (document.getElementById('app').classList.contains('visible')) showInstallBanner();
+  });
+
+  window.addEventListener('appinstalled', () => {
+    localStorage.setItem(INSTALL_DISMISSED_KEY, '1');
+    document.getElementById('installBanner').classList.remove('visible');
+  });
+
+  function triggerInstall(){
+    document.getElementById('installBanner').classList.remove('visible');
+    if (!deferredInstallPrompt) return;
+    deferredInstallPrompt.prompt();
+    deferredInstallPrompt.userChoice.finally(() => { deferredInstallPrompt = null; });
+  }
+
+  function dismissInstallBanner(){
+    document.getElementById('installBanner').classList.remove('visible');
+    localStorage.setItem(INSTALL_DISMISSED_KEY, '1');
+  }
+
   /* ===================== Invoice preview + export ===================== */
   function buildPreviewHtml(inv){
     const rows = inv.items.map(it => `
@@ -962,7 +1051,7 @@
       ${(inv.payment && (inv.payment.bank || inv.payment.acctNum)) ? `
       <div class="prev-pay">
         <div class="lbl">Payment Details</div>
-        <div>${escapeHtml(inv.payment.acctName || 'Manash Fabrics')} — ${escapeHtml(inv.payment.bank || '')}</div>
+        <div>${escapeHtml(inv.payment.acctName || 'MANASH FABRICS')} — ${escapeHtml(inv.payment.bank || '')}</div>
         <div>${escapeHtml(inv.payment.acctNum || '')}</div>
       </div>` : ''}
       ${inv.notes ? `<div class="prev-notes">${escapeHtml(inv.notes)}</div>` : ''}
@@ -979,25 +1068,54 @@
 
   function exportPDF(){
     if (!currentInvoicePreview()) return;
-    window.print();
+    // Give the browser a frame to lay out the freshly-built preview HTML
+    // before printing — calling print() in the same tick can catch some
+    // mobile browsers mid-reflow and produce a blank or misjudged page count.
+    requestAnimationFrame(() => {
+      try {
+        window.print();
+      } catch (e) {
+        alert('Could not open the print dialog. Try again, or use a different browser.');
+      }
+    });
   }
 
-  function exportImage(){
+  async function exportImage(){
     if (!currentInvoicePreview()) return;
-    const node = document.getElementById('invoicePreview');
-    node.style.display = 'block';
     if (typeof html2canvas === 'undefined') {
-      alert('Image export needs an internet connection the first time (loads html2canvas). Try PDF export instead if offline.');
-      node.style.display = '';
+      alert('Image export needs an internet connection the first time (to load a small drawing library). Try again once you\'re online, or use PDF export instead.');
       return;
     }
-    html2canvas(node, {backgroundColor:'#fffefb', scale:2}).then(canvas => {
-      node.style.display = '';
+    const node = document.getElementById('invoicePreview');
+    const filename = `${document.getElementById('invoiceNumber').value}.jpg`;
+    try {
+      const canvas = await html2canvas(node, {backgroundColor:'#fffefb', scale:2});
+      const blob = await new Promise(resolve => canvas.toBlob(resolve, 'image/jpeg', 0.92));
+      if (!blob) throw new Error('could not create image');
+
+      // On phones, try the native share sheet first so "Save Image" goes
+      // straight to the photo gallery instead of an ambiguous browser download.
+      const file = new File([blob], filename, {type:'image/jpeg'});
+      if (navigator.canShare && navigator.canShare({files:[file]})) {
+        await navigator.share({files:[file], title: filename});
+        return;
+      }
+
+      // Fallback: a Blob URL download. Using a real Blob (not a base64 data:
+      // URI) avoids the mobile-browser bug where long data: URIs get saved
+      // with a mangled extension like ".png.txt".
+      const url = URL.createObjectURL(blob);
       const link = document.createElement('a');
-      link.download = `${document.getElementById('invoiceNumber').value}.png`;
-      link.href = canvas.toDataURL('image/png');
+      link.download = filename;
+      link.href = url;
+      document.body.appendChild(link);
       link.click();
-    });
+      link.remove();
+      setTimeout(() => URL.revokeObjectURL(url), 4000);
+    } catch (e) {
+      if (e && e.name === 'AbortError') return; // user cancelled the share sheet
+      alert('Could not generate the image. Please try again.');
+    }
   }
 
   function shareWhatsApp(){
@@ -1013,7 +1131,7 @@
     if (inv.discount) msg += `Discount: -${fmtNaira(inv.discount)}\n`;
     msg += `*Total: ${fmtNaira(inv.total)}*\n`;
     if (inv.payment && (inv.payment.bank || inv.payment.acctNum)) {
-      msg += `\nPay to: ${inv.payment.acctName || 'Manash Fabrics'}, ${inv.payment.bank || ''} ${inv.payment.acctNum || ''}\n`;
+      msg += `\nPay to: ${inv.payment.acctName || 'MANASH FABRICS'}, ${inv.payment.bank || ''} ${inv.payment.acctNum || ''}\n`;
     }
     msg += `\nThank you for shopping with Manash Fabrics.`;
     const phone = (inv.client.phone || '').replace(/[^0-9]/g,'');

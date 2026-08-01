@@ -11,8 +11,12 @@ no build step, no login server required.
   fabric line items (Ankara, Lace, Aso Oke, George Wrapper, Silk, Chiffon, Crepe,
   Guinea Brocade, Senator Material, Adire, Other…), priced per **yard** with quick-price chips.
 - **Totals & discount**, editable payment details block, and a notes field.
-- **Export** — print/save as PDF, export as a PNG image, or share a formatted
-  summary straight to WhatsApp.
+- **Export** — print/save as a single-page PDF, export as a JPEG image (uses the
+  native share sheet on phones so it can be saved straight to the photo gallery,
+  with a plain download as a fallback), or share a formatted summary to WhatsApp.
+- **Installable (PWA)** — Android/desktop Chrome shows an in-app "Install" banner
+  (via `manifest.json` + `sw.js`); iOS Safari gets on-screen "Add to Home Screen"
+  instructions instead, since iOS doesn't support automatic install prompts.
 - **History** — searchable list of saved invoices; reopen, reprint, or delete any of them.
 - **Sales summary** — total revenue, invoice count, yards sold, and a breakdown by fabric type.
 - **Backup & restore** — export/import all data as a `.json` file; reset wipes local data
@@ -40,11 +44,16 @@ working from local storage only — nothing else is affected.
 
 ## Before going live
 
-Open `index.html` and fill in the real business details (also editable directly in the
-app under **Payment Details** per invoice, but these are good defaults to set once):
+Payment details default to:
 
-- `payAcctName` default value ("Manash Fabrics") and bank/account number placeholders.
-- The WhatsApp share message and invoice footer text, if you want to adjust the wording.
+- Bank: **TAJ BANK**
+- Account name: **MANASH FABRICS**
+- Account number: **0004766644**
+
+These are editable per invoice under **Payment Details**, and the defaults themselves
+live in `index.html` (`#payBank`, `#payAcctName`, `#payAcctNum`) if they ever change.
+The WhatsApp share message and invoice footer text are also in `index.html` if you
+want to adjust the wording.
 
 ## Data & privacy
 
