@@ -91,8 +91,8 @@
   .brandmark{display:flex;align-items:center;justify-content:center;gap:12px;}
   .brandmark svg{flex:none;}
   .emblem-img{flex:none;display:block;object-fit:contain;}
+  .wordmark-img{object-fit:contain;}
   .brand-text{text-align:left;line-height:1.05;}
-  .brand-text .name{font-size:1.28rem;font-weight:600;color:var(--espresso-dark);letter-spacing:.01em;}
   .brand-text .tag{font-size:.62rem;letter-spacing:.18em;color:var(--tan);text-transform:uppercase;margin-top:3px;}
 
   /* ---------- App shell ---------- */
@@ -241,7 +241,6 @@
   }
   .prev-head{display:flex;justify-content:space-between;align-items:flex-start;border-bottom:2px solid #5b3e2b;padding-bottom:16px;margin-bottom:20px;}
   .prev-brand{display:flex;align-items:center;gap:10px;}
-  .prev-brand .name{font-family:'Playfair Display',serif;font-size:1.5rem;font-weight:700;color:#3d2a1d;}
   .prev-brand .tag{font-size:.62rem;letter-spacing:.16em;color:#b98d5e;text-transform:uppercase;margin-top:2px;}
   .prev-meta{text-align:right;font-size:.78rem;color:#5b4c3d;}
   .prev-meta .inv-num{font-family:'Playfair Display',serif;font-weight:700;font-size:1rem;color:#3d2a1d;}
@@ -276,11 +275,11 @@
   <!-- ============ LOCK SCREEN ============ -->
   <div id="lockScreen">
     <div class="lock-card" id="lockCard">
-      <div class="brandmark" style="justify-content:center;margin-bottom:6px;">
+      <div class="brandmark" style="justify-content:center;margin-bottom:10px;">
         <img src="assets/manash-emblem.png" width="64" height="64" alt="Manash Fabrics" class="emblem-img">
       </div>
-      <div class="name serif" style="font-size:1.3rem;font-weight:700;color:var(--espresso-dark);">Manash Fabrics</div>
-      <div class="tag" style="font-size:.62rem;letter-spacing:.18em;color:var(--tan);text-transform:uppercase;margin-top:2px;">Est. 2016</div>
+      <img src="assets/manash-wordmark.png" alt="Manash Fabrics" class="wordmark-img" style="height:34px;margin:0 auto;display:block;">
+      <div class="tag" style="font-size:.62rem;letter-spacing:.18em;color:var(--tan);text-transform:uppercase;margin-top:6px;">Est. 2016</div>
 
       <div class="lock-pins" id="lockPins">
         <div class="lock-pin-dot"></div><div class="lock-pin-dot"></div>
@@ -302,8 +301,8 @@
       <div class="brandmark">
         <img src="assets/manash-emblem.png" width="40" height="40" alt="Manash Fabrics" class="emblem-img">
         <div class="brand-text">
-          <div class="name">Manash Fabrics</div>
-          <div class="tag">Est. 2016</div>
+          <img src="assets/manash-wordmark.png" alt="Manash Fabrics" class="wordmark-img" style="height:22px;display:block;">
+          <div class="tag" style="margin-top:2px;">Est. 2016</div>
         </div>
       </div>
       <div class="topbar-actions">
@@ -935,8 +934,8 @@
         <div class="prev-brand">
           <img src="assets/manash-emblem.png" width="42" height="42" alt="Manash Fabrics" class="emblem-img">
           <div>
-            <div class="name">Manash Fabrics</div>
-            <div class="tag">Est. 2016</div>
+            <img src="assets/manash-wordmark.png" alt="Manash Fabrics" style="height:24px;display:block;">
+            <div class="tag" style="margin-top:3px;">Est. 2016</div>
           </div>
         </div>
         <div class="prev-meta">
