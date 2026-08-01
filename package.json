@@ -1,0 +1,12 @@
+{
+  "name": "manash-fabrics-invoices",
+  "version": "1.0.0",
+  "description": "Manash Fabrics — invoice app with optional cloud backup",
+  "private": true,
+  "scripts": {
+    "dev": "vercel dev"
+  },
+  "dependencies": {
+    "@vercel/blob": "^0.27.1"
+  }
+}
